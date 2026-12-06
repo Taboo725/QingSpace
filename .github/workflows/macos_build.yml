@@ -1,0 +1,58 @@
+name: macOS Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    name: Build macOS DMG
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build macOS app
+        run: flutter build macos --release
+
+      - name: Package DMG
+        run: |
+          APP_PATH="build/macos/Build/Products/Release/QingSpace.app"
+          test -d "$APP_PATH" || {
+            echo "::error::Missing $APP_PATH"
+            ls -la build/macos/Build/Products/Release/
+            exit 1
+          }
+
+          VERSION="$(grep -m1 '^version:' pubspec.yaml | sed 's/^version:[[:space:]]*//' | cut -d'+' -f1 | tr -d '[:space:]')"
+          DMG_NAME="QingSpace-${VERSION}-macos.dmg"
+          STAGING="build/macos/dmg_staging"
+
+          rm -rf "$STAGING" "$DMG_NAME"
+          mkdir -p "$STAGING"
+          ditto "$APP_PATH" "$STAGING/QingSpace.app"
+          ln -s /Applications "$STAGING/Applications"
+
+          hdiutil create \
+            -volname "QingSpace" \
+            -srcfolder "$STAGING" \
+            -ov \
+            -format UDZO \
+            "$DMG_NAME"
+
+          ls -lh "$DMG_NAME"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QingSpace-macOS
+          path: QingSpace-*-macos.dmg
+          retention-days: 14
+          if-no-files-found: error

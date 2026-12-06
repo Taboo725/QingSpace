@@ -1,7 +1,7 @@
 # Releasing
 
 Releases are built by `.github/workflows/release.yml` when a `v*` tag is pushed.
-The workflow builds an Android APK and a Windows zip, then publishes both as a
+The workflow builds Android APKs, Windows packages, and a macOS DMG, then publishes them as a
 GitHub Release. The in-app updater reads that release, so the process below is
 what keeps updates working.
 
@@ -94,12 +94,13 @@ reason.
    ```
 
 5. **Watch the run.** On success the release appears at
-   `https://github.com/Taboo725/QingSpace/releases` with four assets:
+   `https://github.com/Taboo725/QingSpace/releases` with five assets:
 
    - `QingSpace-<version>-android-arm64-v8a.apk`
    - `QingSpace-<version>-android-armeabi-v7a.apk`
    - `QingSpace-<version>-windows-x64-setup.exe` — Inno Setup installer
    - `QingSpace-<version>-windows-x64.zip` — portable, same binaries
+   - `QingSpace-<version>-macos.dmg` — universal macOS disk image (Apple Silicon & Intel, ad-hoc signed)
 
 A tag containing `-` (such as `v1.2.0-beta.1`) is published as a pre-release.
 `releases/latest` skips pre-releases, so the in-app updater will not offer them.
@@ -131,6 +132,22 @@ To build one by hand:
 flutter build windows --release
 ISCC.exe /DAppVersion=1.2.0 windows\installer\qingspace.iss
 ```
+
+## The macOS DMG
+
+Built on `macos-latest` as a universal binary (Apple Silicon + Intel) with ad-hoc
+signing (no Apple Developer account required).
+
+- For ad-hoc testing before tagging a release, trigger `.github/workflows/macos_build.yml`
+  manually via **Actions → macOS Build → Run workflow** and download the `QingSpace-macOS`
+  artifact.
+- Because the app is not notarized, macOS Gatekeeper blocks the first launch with
+  "unidentified developer" or "damaged". Drag `QingSpace.app` into `/Applications`
+  and run once:
+
+  ```bash
+  xattr -cr /Applications/QingSpace.app
+  ```
 
 ## How the in-app updater consumes a release
 

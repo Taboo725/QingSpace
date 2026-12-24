@@ -15,3 +15,11 @@ It bundles the following third-party assets:
   Maintained by Zhenghan Yang, distributed with Inno Setup.
   https://github.com/jrsoftware/issrc
   https://github.com/kira-96/Inno-Setup-Chinese-Simplified-Translation
+
+  GitHub mark (assets/brands/github.png)
+  From Octicons, Copyright (c) GitHub Inc., MIT License. Used to refer to GitHub.
+  https://github.com/primer/octicons
+
+  Gitee mark (assets/brands/gitee.png)
+  From Simple Icons, CC0 1.0 Universal. Used to refer to Gitee.
+  https://github.com/simple-icons/simple-icons

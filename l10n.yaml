@@ -1,0 +1,6 @@
+arb-dir: lib/l10n
+template-arb-file: app_zh.arb
+output-localization-file: app_localizations.dart
+nullable-getter: false
+# Listed first, so it is also what any other system language falls back to.
+preferred-supported-locales: [en]

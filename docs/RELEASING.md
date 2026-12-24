@@ -74,9 +74,9 @@ reason.
    version: 1.2.0+6      # bump the build number too; Android requires it to increase
    ```
 
-2. **Add a changelog entry** in two places:
-   - `CHANGELOG.md` — becomes the GitHub Release body.
-   - `lib/core/config/version.dart` — shown in Settings → About, works offline.
+2. **Add a section to `CHANGELOG.md`**, headed by the version. It becomes the
+   GitHub Release body, and thereby what the in-app updater shows; the file is
+   also bundled with the app for Settings → About. Write it for users.
 
 3. **Verify locally.**
 
@@ -120,8 +120,11 @@ rather than during one.
 - **Pre-release versions are handled.** `VersionInfoVersion` only accepts a
   numeric version, so the script strips any `-beta.1` suffix for the Win32
   resource while the displayed version keeps it.
-- **User settings survive uninstall.** `%APPDATA%\com.qingspace\qing_space`
-  holds the couple profile, tokens and theme, and is deliberately left alone.
+- **User settings survive uninstall.** `%APPDATA%\com.example\QingSpace` holds
+  the couple profile, tokens and theme, and is deliberately left alone. The path
+  comes from `CompanyName` and `ProductName` in `windows/runner/Runner.rc`; the
+  former never was more than the template's, but changing it now would make
+  every existing install start from scratch.
 - `ChineseSimplified.isl` is vendored next to the script; Inno Setup does not
   bundle it, and fetching it at build time would make releases depend on a
   third-party URL staying up.
@@ -151,7 +154,7 @@ signing (no Apple Developer account required).
 
 ## How the in-app updater consumes a release
 
-`lib/core/services/update_service.dart` queries
+`lib/features/update/update_service.dart` queries
 `api.github.com/repos/Taboo725/QingSpace/releases/latest`, unauthenticated, at
 most once a day.
 

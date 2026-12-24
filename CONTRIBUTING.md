@@ -28,30 +28,45 @@ CI runs exactly these three, plus a check that `assets/icon/` matches what
 imports, unused locals, unused elements and dead code to **errors** — that is
 deliberate, please don't downgrade them to get a branch green.
 
-**CI tracks the latest stable Flutter**, and analyzes with `--fatal-infos`. A
-local toolchain that has fallen behind will miss deprecations that fail the
-build; run `flutter upgrade` if CI flags something you cannot reproduce.
+CI pins the Flutter version (see `.github/workflows/ci.yml`) and analyzes with
+`--fatal-infos`. Use the same version locally if it flags something you cannot
+reproduce.
 
 ## Things worth knowing
 
-- **Never write through a caller-supplied blob SHA.** Reads may come from the
-  Gitee mirror, whose SHAs lag GitHub's. Write paths re-read the live GitHub SHA
-  first. See `GithubService` for the pattern.
-- **YAML is written by hand.** Route every string value through `yamlScalar()`
-  in `core/services/yaml_helper.dart`. A bare `"$value"` breaks on quotes,
-  backslashes and newlines, and silently corrupts the user's file.
-- **Round-trip every field you parse.** The 1.1.0 release fixed a bug where
-  gallery dates were read but not written, so every edit quietly erased them.
-  If a model has a field, the serialiser must emit it.
-- **Use `NetImage`, not `CachedNetworkImage` directly**, and pass `memCacheWidth`
-  in any list or grid. A full-size decode of a phone photo costs tens of
-  megabytes.
-- **Read "today" through `AppConfig.effectiveNow`**, never `DateTime.now()`.
-  The debug date override is how the "on this day" and countdown features are
-  tested without waiting a year.
-- **Prefer a test over a manual check** for anything in `core/utils`,
-  `core/services` or `models`. Those are pure enough to test cheaply, and the
-  existing suite is fast.
+- **Everything that is written goes through `ContentRepository.commit`.** Work
+  out the changes from the snapshot it hands you, never from what the app read
+  earlier: that may have come from a mirror that lags behind, and the callback
+  runs again if somebody else pushes first.
+- **Assume somebody else is writing too.** Throw `StaleContent` rather than
+  replace a version nobody here has seen, and look at the files in the snapshot
+  before deleting an image that seems unused.
+- **Leave alone what you do not understand.** People edit their content by hand.
+  `Frontmatter` and `YamlStore` rewrite only what changed, so comments and
+  unknown fields survive. A file that cannot be parsed is an error, not an empty
+  list — treating it as one has erased people's data before.
+- **Stores are the single source of truth.** Pages watch a store; they do not
+  keep copies of its items or fetch anything themselves.
+- **Never give a token to anyone but its own host.** Images can come from any
+  website; `ContentRepository.imageFile` takes care of that.
+- **Show images with `RepoImage`**, and pass a `decodeWidth` close to the size on
+  screen. A phone photo decoded in full costs tens of megabytes.
+- **Ask `AppClock` what day it is**, never `DateTime.now()`. Overriding the date
+  in debug mode is how "on this day" and the countdowns are tried out.
+- **No text in widgets.** Add it to both files in `lib/l10n/`, then run
+  `flutter pub get` to generate the accessors.
+- **No colours or font sizes in widgets either.** Refer to a role — `context.colors`,
+  `context.texts` — and define the look in `core/theme/app_theme.dart`.
+- **Prefer a test over a manual check.** `test/support/fake_hosts.dart` is a
+  GitHub that lives in memory and enforces the rules that matter; `pumpApp` runs
+  the whole app against it.
+
+### Adding a feature
+
+Make a directory under `lib/features/` with its model, its store and its pages.
+A list kept in one YAML file only needs a `YamlStore` subclass that converts
+entries to and from the model. Provide the store in `app.dart`, and add the page
+to `_Section` in `home_page.dart`.
 
 ## Changing the icon
 
@@ -69,7 +84,7 @@ the PNGs or `icon.svg`; they are build products and CI will notice.
 ## Changing the bundled fonts
 
 `assets/fonts/` holds *subset* Source Han Serif CN weights — GB2312 plus
-punctuation, Latin and every character in the app's own Dart string literals.
+punctuation, Latin and every character in the app's own texts.
 The full upstream weights are ~10.7 MB each and are deliberately not in the
 repo.
 

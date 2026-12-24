@@ -1,19 +1,72 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../core/config/app_config.dart';
-import '../../core/services/update_service.dart';
+import '../../core/app_clock.dart';
+import '../../core/l10n.dart';
+import '../../core/repo/content_store.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/layout.dart';
 import '../gallery/gallery_page.dart';
-import '../moment/moment_page.dart';
-import '../post/posts_page.dart';
-import '../settings/settings_page.dart';
+import '../gallery/gallery_store.dart';
+import '../moments/moment_store.dart';
+import '../moments/moments_page.dart';
+import '../posts/post_store.dart';
+import '../posts/posts_page.dart';
 import '../update/update_dialog.dart';
-import 'dashboard/dashboard_page.dart';
+import 'dashboard_page.dart';
 
-/// Width at which the bottom nav bar gives way to a side rail.
-const double _kDesktopBreakpoint = 600;
+/// The pages of the app. A new one needs an entry here and nothing else.
+enum _Section {
+  home(Icons.home_outlined, Icons.home_rounded, DashboardPage()),
+  moments(
+    Icons.chat_bubble_outline_rounded,
+    Icons.chat_bubble_rounded,
+    MomentsPage(),
+  ),
+  diaries(
+    Icons.auto_stories_outlined,
+    Icons.auto_stories_rounded,
+    PostsPage(category: .diaries),
+  ),
+  letters(
+    Icons.mail_outline_rounded,
+    Icons.mail_rounded,
+    PostsPage(category: .letters),
+  ),
+  gallery(
+    Icons.photo_library_outlined,
+    Icons.photo_library_rounded,
+    GalleryPage(),
+  ),
 
+  /// Every post, whatever its category. Only shown in debug mode.
+  allPosts(Icons.article_outlined, Icons.article_rounded, PostsPage());
+
+  const _Section(this.icon, this.selectedIcon, this.page);
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final Widget page;
+
+  String title(AppLocalizations l10n) => switch (this) {
+    home => l10n.home,
+    moments => l10n.moments,
+    diaries => l10n.diaries,
+    letters => l10n.letters,
+    gallery => l10n.gallery,
+    allPosts => l10n.allPosts,
+  };
+
+  /// The content the page shows, to be fetched again on a refresh.
+  List<ContentStore<Object>> stores(BuildContext context) => switch (this) {
+    home => [context.read<MomentStore>(), context.read<GalleryStore>()],
+    moments => [context.read<MomentStore>()],
+    gallery => [context.read<GalleryStore>()],
+    diaries || letters || allPosts => [context.read<PostStore>()],
+  };
+}
+
+/// The frame around the app's pages, with the navigation between them.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -22,282 +75,162 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final UpdateService _updateService = UpdateService();
+  _Section _current = .home;
 
-  int _selectedIndex = 0;
-
-  /// Bumped to force the active page to rebuild from scratch on refresh.
-  int _refreshCount = 0;
+  /// Pages are built on the first visit and then kept, scroll position and all.
+  final _visited = {_Section.home};
 
   @override
   void initState() {
     super.initState();
-    // Deferred to after the first frame so the dashboard paints immediately;
-    // the service itself throttles to one network check a day.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _offerUpdate());
+    WidgetsBinding.instance.addPostFrameCallback((_) => offerUpdate(context));
   }
 
-  @override
-  void dispose() {
-    _updateService.dispose();
-    super.dispose();
+  void _open(_Section section) => setState(() {
+    _current = section;
+    _visited.add(section);
+  });
+
+  void _refresh() {
+    for (final store in _current.stores(context)) {
+      store.refresh();
+    }
   }
 
-  Future<void> _offerUpdate() async {
-    final release = await _updateService.checkInBackground();
-    if (release == null || !mounted) return;
-    await showUpdateDialog(context, release: release, service: _updateService);
-  }
-
-  void _refreshCurrentPage() => setState(() => _refreshCount++);
-
-  void _openSettings() => Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => const SettingsPage()),
-  );
-
-  Widget _pageFor(SidebarModule module) => switch (module.kind) {
-    ModuleKind.home => DashboardPage(
-      key: ValueKey('home_${_refreshCount}_${AppConfig.debugDate}'),
-    ),
-    ModuleKind.moments => MomentsPage(key: ValueKey('moments_$_refreshCount')),
-    ModuleKind.gallery => GalleryPage(key: ValueKey('gallery_$_refreshCount')),
-    ModuleKind.posts => PostsPage(
-      key: ValueKey('${module.title}_$_refreshCount'),
-      categoryFilter: module.categoryFilter,
-    ),
-  };
+  void _openSettings() => Navigator.pushNamed(context, '/settings');
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: Listenable.merge([
-        AppConfig.debugModeNotifier,
-        AppConfig.debugDateNotifier,
-      ]),
-      builder: (context, _) {
-        final isDesktop =
-            MediaQuery.sizeOf(context).width >= _kDesktopBreakpoint;
-        final modules = AppConfig.modules;
-        // The module list shrinks when debug mode is turned off, so clamp
-        // rather than trusting the stored index.
-        final index = _selectedIndex.clamp(0, modules.length - 1);
-        final module = modules[index];
+    final l10n = context.l10n;
+    final isDebugging = context.watch<AppClock>().isDebugging;
+    final sections = [
+      for (final section in _Section.values)
+        if (section != .allPosts || isDebugging) section,
+    ];
+    final current = sections.contains(_current) ? _current : _Section.home;
+    final isCompact = context.isCompact;
 
-        return Scaffold(
-          bottomNavigationBar: isDesktop
-              ? null
-              : _BottomNav(
-                  modules: modules,
-                  selectedIndex: index,
-                  onSelected: (i) => setState(() => _selectedIndex = i),
+    return Stack(
+      children: [
+        const Positioned.fill(child: _Backdrop()),
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            title: Text(current.title(l10n)),
+            actions: [
+              if (isCompact)
+                IconButton(
+                  icon: const Icon(Icons.settings_outlined),
+                  tooltip: l10n.settings,
+                  onPressed: _openSettings,
+                )
+              else
+                IconButton(
+                  icon: const Icon(Icons.refresh_rounded),
+                  tooltip: l10n.refresh,
+                  onPressed: _refresh,
                 ),
-          body: Stack(
-            children: [
-              const _AmbientBackground(),
-              Column(
-                children: [
-                  AppBar(
-                    title: Text(
-                      module.title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1,
-                        fontSize: 22,
+              const SizedBox(width: 8),
+            ],
+          ),
+          bottomNavigationBar: isCompact
+              ? NavigationBar(
+                  selectedIndex: sections.indexOf(current),
+                  onDestinationSelected: (index) => _open(sections[index]),
+                  destinations: [
+                    for (final section in sections)
+                      NavigationDestination(
+                        icon: Icon(section.icon),
+                        selectedIcon: Icon(section.selectedIcon),
+                        label: section.title(l10n),
                       ),
-                    ),
-                    centerTitle: false,
-                    elevation: 0,
-                    backgroundColor: Colors.transparent,
-                    automaticallyImplyLeading: false,
-                    actions: [
-                      if (isDesktop)
-                        IconButton(
-                          icon: const Icon(Icons.refresh_rounded),
-                          tooltip: 'Refresh',
-                          onPressed: _refreshCurrentPage,
-                        )
-                      else
-                        IconButton(
-                          icon: const Icon(Icons.settings),
-                          tooltip: 'Settings',
-                          onPressed: _openSettings,
-                        ),
-                    ],
-                  ),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        if (isDesktop) ...[
-                          _SideRail(
-                            modules: modules,
-                            selectedIndex: index,
-                            onSelected: (i) =>
-                                setState(() => _selectedIndex = i),
-                            onSettings: _openSettings,
-                          ),
-                          const VerticalDivider(
-                            thickness: 1,
-                            width: 1,
-                            color: Color(0xFFEEEEEE),
-                          ),
-                        ],
-                        Expanded(child: _pageFor(module)),
-                      ],
+                  ],
+                )
+              : null,
+          body: Row(
+            children: [
+              if (!isCompact)
+                NavigationRail(
+                  selectedIndex: sections.indexOf(current),
+                  onDestinationSelected: (index) => _open(sections[index]),
+                  destinations: [
+                    for (final section in sections)
+                      NavigationRailDestination(
+                        icon: Icon(section.icon),
+                        selectedIcon: Icon(section.selectedIcon),
+                        label: Text(section.title(l10n)),
+                      ),
+                  ],
+                  scrollable: true, // for windows that are not very tall
+                  trailingAtBottom: true,
+                  trailing: Padding(
+                    padding: const .only(bottom: 16),
+                    child: IconButton(
+                      icon: const Icon(Icons.settings_outlined),
+                      tooltip: l10n.settings,
+                      onPressed: _openSettings,
                     ),
                   ),
-                ],
+                ),
+              Expanded(
+                child: IndexedStack(
+                  index: _Section.values.indexOf(current),
+                  children: [
+                    for (final section in _Section.values)
+                      _visited.contains(section)
+                          ? HeroMode(
+                              // Photos only fly out of the page on show.
+                              enabled: section == current,
+                              child: section.page,
+                            )
+                          : const SizedBox.shrink(),
+                  ],
+                ),
               ),
             ],
           ),
-        );
-      },
-    );
-  }
-}
-
-// ── Navigation ──────────────────────────────────────────────────────────────
-
-class _BottomNav extends StatelessWidget {
-  final List<SidebarModule> modules;
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-
-  const _BottomNav({
-    required this.modules,
-    required this.selectedIndex,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return NavigationBar(
-      selectedIndex: selectedIndex,
-      backgroundColor: theme.scaffoldBackgroundColor.withValues(alpha: 0.9),
-      elevation: 0,
-      onDestinationSelected: onSelected,
-      destinations: [
-        for (final module in modules)
-          NavigationDestination(
-            icon: Icon(module.icon),
-            selectedIcon: Icon(module.icon, color: theme.primaryColor),
-            label: module.title,
-          ),
-      ],
-    );
-  }
-}
-
-class _SideRail extends StatelessWidget {
-  final List<SidebarModule> modules;
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-  final VoidCallback onSettings;
-
-  const _SideRail({
-    required this.modules,
-    required this.selectedIndex,
-    required this.onSelected,
-    required this.onSettings,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final primary = Theme.of(context).primaryColor;
-    return NavigationRail(
-      backgroundColor: Colors.transparent,
-      selectedIndex: selectedIndex,
-      onDestinationSelected: onSelected,
-      destinations: [
-        for (final module in modules)
-          NavigationRailDestination(
-            icon: Icon(module.icon),
-            selectedIcon: Icon(module.icon, color: primary),
-            label: Text(module.title),
-          ),
-      ],
-      trailing: Expanded(
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 20),
-            child: IconButton(
-              icon: const Icon(Icons.settings),
-              color: primary.withValues(alpha: 0.7),
-              tooltip: 'Settings',
-              onPressed: onSettings,
-            ),
-          ),
         ),
+      ],
+    );
+  }
+}
+
+/// Soft patches of the theme's colours behind the pages.
+class _Backdrop extends StatelessWidget {
+  const _Backdrop();
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme(:primary, :secondary, :secondaryContainer) =
+        context.colors;
+    Widget patch(double size, Color color) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
       ),
     );
-  }
-}
-
-// ── Background ──────────────────────────────────────────────────────────────
-
-/// Three soft, heavily blurred colour orbs behind the content.
-///
-/// Held as a `const` widget so navigating between modules never re-runs the
-/// blur filters; each orb is additionally isolated in its own repaint boundary.
-class _AmbientBackground extends StatelessWidget {
-  const _AmbientBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Stack(
-      children: [
-        Positioned(
-          top: -30,
-          left: -30,
-          child: _Orb(
-            size: 450,
-            blur: 120,
-            color: Theme.of(context).primaryColor.withValues(alpha: 0.16),
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Stack(
+        children: [
+          Positioned(
+            top: -180,
+            left: -180,
+            child: patch(720, primary.withValues(alpha: 0.08)),
           ),
-        ),
-        Positioned(
-          bottom: -80,
-          right: -20,
-          child: _Orb(
-            size: 520,
-            blur: 120,
-            color: scheme.secondary.withValues(alpha: 0.16),
+          Positioned(
+            bottom: -240,
+            right: -180,
+            child: patch(820, secondary.withValues(alpha: 0.12)),
           ),
-        ),
-        Positioned(
-          top: 200,
-          right: -60,
-          child: _Orb(
-            size: 250,
-            blur: 90,
-            color: scheme.secondaryContainer.withValues(alpha: 0.2),
+          Positioned(
+            top: 120,
+            right: -160,
+            child: patch(460, secondaryContainer.withValues(alpha: 0.4)),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Orb extends StatelessWidget {
-  final double size;
-  final double blur;
-  final Color color;
-
-  const _Orb({required this.size, required this.blur, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: ImageFiltered(
-        imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
+        ],
       ),
     );
   }

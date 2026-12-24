@@ -39,7 +39,7 @@ fully self-contained — moving the folder to another machine will not carry you
 configuration with it.
 
 The app checks for updates once a day and can install them for you on Android.
-Turn it off in **Settings → About → 启动时自动检查**.
+Turn it off in **Settings → About → Check on startup**.
 
 iOS and macOS build from source but are not published — Apple requires a paid
 developer account to distribute signed builds.
@@ -48,12 +48,13 @@ developer account to distribute signed builds.
 
 - **Dashboard** — Days-together counter, countdown cards for anniversaries & birthdays, and a random "On This Day" memory card
 - **Moments** — A timestamped feed of daily snippets with mood emojis and photos
-- **Posts** — Long-form Markdown diaries with categories and cover abstracts
+- **Diaries & letters** — Long-form writing in an editor that shows the result as you type: pictures appear in the text itself, and can be dropped or pasted into it. What gets saved is plain Markdown.
 - **Gallery** — A staggered photo grid with captions
 - **Dual calendar** — Full support for both Gregorian and Chinese lunar calendar dates, so lunar birthdays and festivals are never missed
 - **Dual data source** — GitHub as the single source of truth; optional Gitee mirror for faster reads inside China
 - **In-app updates** — Checks GitHub Releases; downloads and installs on Android
-- **Themes** — Multiple color modes, persisted across sessions
+- **Themes** — Six colour themes
+- **English and Chinese** — Follows the system language
 - **Self-hosted** — Your data lives in *your* repository. No third-party server, no vendor lock-in.
 
 ## 🛠️ Tech Stack
@@ -62,10 +63,11 @@ developer account to distribute signed builds.
 |-------|-----------|
 | Framework | Flutter 3.x |
 | State management | Provider |
-| Backend | GitHub REST API (+ optional Gitee v5 mirror) |
+| Backend | GitHub REST and Git Data APIs (+ optional Gitee v5 mirror) |
 | Local persistence | SharedPreferences |
-| Image caching | cached_network_image |
-| Markdown rendering | flutter_markdown |
+| Image caching | flutter_cache_manager |
+| Markdown rendering | flutter_markdown_plus |
+| Localisation | gen-l10n (`lib/l10n/*.arb`) |
 | Lunar calendar | lunar package |
 | Typography | Source Han Serif CN (bundled, 5 weights, subset to GB2312) |
 
@@ -73,9 +75,9 @@ developer account to distribute signed builds.
 
 ### Prerequisites
 
-- Flutter SDK 3.x
-- A GitHub account with a [Personal Access Token](https://github.com/settings/tokens) (requires `repo` scope)
-- A GitHub repository to store your data — **make it private**
+- Flutter SDK 3.41 or newer
+- A GitHub account with a [Personal Access Token](https://github.com/settings/tokens) (classic with `repo` scope, or fine-grained with read and write access to *Contents*)
+- A GitHub repository to store your data — **make it private**. It can be empty.
 
 ### Run from source
 
@@ -87,8 +89,8 @@ flutter run
 ```
 
 On first launch, onboarding walks you through both names, your start date and
-your birthdays. Open **Settings → Data Sources** to enter your token, username
-and repository name.
+your birthdays. Open **Settings → Data** to enter your token, username and
+repository name; the app tells you right away whether it can connect.
 
 ### Build
 
@@ -133,44 +135,46 @@ memories are still readable text files in a repository you own.
 
 ```
 lib/
-├── main.dart                       # App entry; parallel local init, then Provider setup
+├── main.dart, app.dart     # Start-up, and everything that is shared between pages
 ├── core/
-│   ├── config/                     # app_config (nav + debug date), app_info, version
-│   ├── services/                   # All repository I/O
-│   │   ├── repo_client.dart        #   abstract CRUD; GitHub and Gitee implement it
-│   │   ├── data_source_manager.dart#   owns the active client, races both hosts
-│   │   └── update_service.dart     #   GitHub Releases updater
-│   ├── theme/                      # ThemeProvider + colour modes
-│   ├── utils/                      # frontmatter parser, lunar labels
-│   └── widgets/                    # net_image, page_state_widget, photo_zoom
-├── features/                       # One directory per screen
-│   ├── home/                       # Dashboard + shell
-│   ├── moment/ post/ gallery/      # Content screens
-│   ├── settings/ onboarding/       # Configuration
-│   └── update/                     # Update dialog
-└── models/                         # Post, Moment, GalleryItem
+│   ├── repo/               # The content repository: hosts, commits, stores, images
+│   ├── theme/              # Palettes and the one place that defines the look
+│   ├── widgets/            # Building blocks used by more than one feature
+│   └── utils/
+├── features/               # One directory per feature: model, store and pages together
+│   ├── home/  moments/  posts/  gallery/
+│   └── profile/  settings/  update/
+└── l10n/                   # Every user-facing string, in English and Chinese
 ```
 
-**Two backends, one direction of travel.** GitHub is the source of truth; Gitee
-is an optional read mirror. Reads go through whichever source the user picked
-(`auto` races both at startup); **writes always go to GitHub**, so sync only
-ever flows one way and conflicts cannot arise.
+**Two copies, one direction of travel.** GitHub is the source of truth; Gitee is
+an optional read mirror. Reads go through whichever host the user picked (`auto`
+races both at startup) and fall back to GitHub for anything the mirror does not
+have. **Writes always go to GitHub**, so sync only ever flows one way.
 
-**Startup is not gated on the network.** Host probing runs in the background and
-services await it before their first request, so the UI paints immediately.
+**One save, one commit.** A post, its new pictures, the pictures it no longer
+shows and the old file of a renamed post all change in a single atomic commit.
+If somebody else pushes in the meantime, the change is worked out again on top
+of theirs.
 
-**State management:** Provider throughout — pages call services directly, no
-intermediate ViewModels or BLoCs.
+**Stores hold the content, pages show it.** `PostStore`, `MomentStore` and
+`GalleryStore` each load their list once and are told the outcome of every
+write, so all pages agree and nothing has to be fetched again.
 
-**Navigation:** `NavigationRail` on desktop (≥600 px), `NavigationBar` on mobile.
+**The editor is a text field.** A post stays one Markdown string throughout.
+Pictures are single characters in it, drawn as the picture; other syntax is
+styled in place and hidden except on the line being edited.
+
+**Startup is not gated on the network.** The first frame needs local settings
+only.
 
 ## ⚙️ Configuration
 
 | Setting | Where |
 |---------|-------|
-| GitHub token, username, repo, branch | Settings → Data Sources. Stored in SharedPreferences, never committed. |
-| Gitee mirror (optional) | Settings → Data Sources. `Auto` races both endpoints and keeps the faster one. |
-| Mirror sync status | Settings → Data Sources → Mirror Sync Status compares branch HEADs. |
+| GitHub token, username, repo, branch | Settings → Data. Stored in SharedPreferences, never committed. |
+| Gitee mirror (optional) | Settings → Data. *Fastest* races both hosts and keeps the one that answers first. |
+| Mirror sync status | Settings → Data → Mirror compares the newest commit on both hosts. |
 | Theme | Settings → Appearance |
 | Automatic update checks | Settings → About |
 | Debug date override | Settings → Development (used to test "On This Day" and countdowns) |

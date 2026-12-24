@@ -107,7 +107,7 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; \
 ; this the install directory survives uninstallation as an empty shell.
 Type: filesandordirs; Name: "{app}"
 
-; Deliberately *not* removed on uninstall: %APPDATA%\com.qingspace\qing_space,
+; Deliberately *not* removed on uninstall: %APPDATA%\com.example\QingSpace,
 ; where SharedPreferences keeps the couple profile, tokens and theme. Reinstalling
 ; should not wipe someone's settings, and their content lives in their own
 ; repository anyway.

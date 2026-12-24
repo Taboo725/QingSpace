@@ -1,190 +1,149 @@
 import 'package:flutter/material.dart';
-import 'theme_config.dart';
 
-class AppTheme {
-  // Keep original constants for fallback/default
-  static const Color primaryColor = Color(0xFF2C3E50); // Deep Blue Grey
-  static const Color accentColor = Color(0xFFE89AC7); // Soft Pink (Pastel)
-  static const Color accentLight = Color(0xFFFDEEF5); // Very Light Pink
-  static const Color backgroundColor = Color(0xFFF8F9FA); // Off White
-  static const Color cardColor = Colors.white;
-  static const Color errorColor = Color(0xFFE57373);
+import 'palette.dart';
 
-  // New method to generate theme based on config
-  static ThemeData getTheme(ThemeConfig config) {
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: config.primaryColor,
-        primary: config.primaryColor,
-        secondary: config.accentColor,
-        secondaryContainer: config.accentLight,
-        onSecondaryContainer: config.primaryColor,
-        // background: config.backgroundColor, // Deprecated
-        surface: cardColor,
-        error: errorColor,
-      ),
-      scaffoldBackgroundColor: config.backgroundColor,
-      // Minimalist Navigation Bar / Rail
-      navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: config.backgroundColor,
-        indicatorColor: config.accentLight,
-        selectedIconTheme: IconThemeData(color: config.primaryColor),
-        unselectedIconTheme: const IconThemeData(
-          color: Color(0xFF616161),
-        ), // Darker grey, less faded
-        labelType: NavigationRailLabelType.all,
-        selectedLabelTextStyle: TextStyle(
-          color: config.primaryColor,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
-        unselectedLabelTextStyle: const TextStyle(
-          color: Color(0xFF616161),
-          fontSize: 12,
-        ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: config.backgroundColor,
-        indicatorColor: config.accentLight,
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return IconThemeData(color: config.primaryColor);
-          }
-          return const IconThemeData(color: Color(0xFF616161));
-        }),
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return TextStyle(
-              color: config.primaryColor,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            );
-          }
-          return const TextStyle(color: Color(0xFF616161), fontSize: 12);
-        }),
-      ),
-      textTheme: TextTheme(
-        displayLarge: TextStyle(
-          fontSize: 32,
-          fontWeight: FontWeight.bold,
-          color: config.primaryColor,
-          fontFamily: 'Source Han Serif CN',
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
-          color: config.primaryColor,
-          fontFamily: 'Source Han Serif CN',
-        ),
-        bodyLarge: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF4A4A4A),
-          height: 1.6,
-          fontFamily: 'Source Han Serif CN',
-        ),
-        bodyMedium: const TextStyle(
-          fontSize: 14,
-          color: Color(0xFF666666),
-          height: 1.5,
-          fontFamily: 'Source Han Serif CN',
-        ),
-      ).apply(fontFamily: 'Source Han Serif CN'),
-      appBarTheme: AppBarTheme(
-        backgroundColor: config.backgroundColor,
-        elevation: 0,
-        centerTitle: false,
-        iconTheme: IconThemeData(color: config.primaryColor),
-        titleTextStyle: TextStyle(
-          color: config.primaryColor,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          fontFamily: 'Source Han Serif CN',
-        ),
-      ),
-      cardTheme: CardThemeData(
-        color: cardColor,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: Colors.grey.withValues(alpha: 0.05)),
-        ),
-        margin: const EdgeInsets.only(bottom: 16),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: config.primaryColor,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Source Han Serif CN',
-          ),
-        ),
-      ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: config.primaryColor,
-        foregroundColor: Colors.white,
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: config.primaryColor,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Source Han Serif CN',
-          ),
-        ),
-      ),
-      iconTheme: IconThemeData(color: config.primaryColor),
-      dividerTheme: DividerThemeData(
-        color: Colors.grey.withValues(alpha: 0.1),
-        thickness: 1,
-        space: 24,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: config.primaryColor, width: 2),
-        ),
-        labelStyle: TextStyle(color: config.primaryColor),
-        hintStyle: TextStyle(color: Colors.grey.withValues(alpha: 0.6)),
-      ),
-    );
-  }
+/// Shorthand for the theme, so call sites name a role instead of a colour.
+extension ThemeRoles on BuildContext {
+  ColorScheme get colors => Theme.of(this).colorScheme;
+  TextTheme get texts => Theme.of(this).textTheme;
+}
 
-  static ThemeData get lightTheme {
-    return getTheme(
-      const ThemeConfig(
-        name: 'Default',
-        primaryColor: primaryColor,
-        accentColor: accentColor,
-        accentLight: accentLight,
+/// Builds the app's look around [palette].
+///
+/// Everything visual that is not specific to one widget belongs here. Widgets
+/// refer to colours and text styles by role and never spell them out.
+ThemeData buildTheme(Palette palette) {
+  final colors = ColorScheme.fromSeed(
+    seedColor: palette.primary,
+    primary: palette.primary,
+    onPrimary: Colors.white,
+    secondary: palette.accent,
+    secondaryContainer: palette.tint,
+    onSecondaryContainer: palette.primary,
+    surface: Colors.white,
+  );
+  const background = Color(0xFFF8F9FA);
+  final base = ThemeData(
+    colorScheme: colors,
+    fontFamily: 'Source Han Serif CN',
+    scaffoldBackgroundColor: background,
+  );
+  // Sizes are normally filled in when a widget looks the theme up. The styles
+  // handed to component themes below never go through that, so do it here.
+  final sized = Typography.material2021().englishLike.merge(base.textTheme);
+  final texts = sized.copyWith(
+    displayLarge: sized.displayLarge?.copyWith(
+      fontSize: 64,
+      height: 1,
+      fontWeight: .w700,
+      color: colors.primary,
+    ),
+    headlineMedium: sized.headlineMedium?.copyWith(
+      fontSize: 30,
+      height: 1.35,
+      fontWeight: .w900,
+    ),
+    titleLarge: sized.titleLarge?.copyWith(fontWeight: .w700),
+    titleMedium: sized.titleMedium?.copyWith(fontWeight: .w600),
+    bodyLarge: sized.bodyLarge?.copyWith(height: 1.7),
+    bodySmall: sized.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+    labelSmall: sized.labelSmall?.copyWith(
+      fontWeight: .w700,
+      letterSpacing: 1.2,
+      color: colors.primary,
+    ),
+  );
+
+  RoundedRectangleBorder rounded(double radius) =>
+      RoundedRectangleBorder(borderRadius: .circular(radius));
+  Color? whenSelected(Set<WidgetState> states) =>
+      states.contains(WidgetState.selected) ? colors.primary : null;
+
+  return base.copyWith(
+    textTheme: texts,
+    appBarTheme: AppBarTheme(
+      backgroundColor: background,
+      foregroundColor: colors.primary,
+      centerTitle: false,
+      scrolledUnderElevation: 0,
+      titleTextStyle: texts.titleLarge?.copyWith(color: colors.primary),
+    ),
+    cardTheme: CardThemeData(
+      color: colors.surface,
+      margin: .zero,
+      elevation: 5,
+      shadowColor: colors.primary.withValues(alpha: 0.18),
+      clipBehavior: Clip.antiAlias,
+      shape: rounded(20),
+    ),
+    chipTheme: ChipThemeData(
+      shape: rounded(10),
+      side: BorderSide(color: colors.outlineVariant),
+      backgroundColor: colors.surface,
+      selectedColor: colors.secondaryContainer,
+      labelStyle: texts.bodyMedium,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: colors.surface,
+      shape: rounded(24),
+      titleTextStyle: texts.titleLarge,
+      contentTextStyle: texts.bodyMedium,
+    ),
+    dividerTheme: DividerThemeData(
+      color: colors.outlineVariant.withValues(alpha: 0.5),
+      space: 1,
+      thickness: 1,
+    ),
+    drawerTheme: DrawerThemeData(backgroundColor: colors.surface, width: 340),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(shape: rounded(12)),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: colors.primary,
+      foregroundColor: colors.onPrimary,
+      elevation: 2,
+      shape: rounded(16),
+    ),
+    inputDecorationTheme: InputDecorationThemeData(
+      // One border that adapts, rather than one per state: a field that wants
+      // none can then simply say so.
+      border: WidgetStateInputBorder.resolveWith(
+        (states) => OutlineInputBorder(
+          borderRadius: .circular(12),
+          borderSide: states.contains(WidgetState.focused)
+              ? BorderSide(color: colors.primary, width: 2)
+              : BorderSide(color: colors.outlineVariant),
+        ),
       ),
-    );
-  }
+      contentPadding: const .symmetric(horizontal: 16, vertical: 14),
+      hintStyle: TextStyle(color: colors.outline),
+    ),
+    listTileTheme: ListTileThemeData(iconColor: colors.primary),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: background,
+      indicatorColor: colors.secondaryContainer,
+      elevation: 0,
+      iconTheme: .resolveWith(
+        (states) => IconThemeData(color: whenSelected(states)),
+      ),
+      labelTextStyle: .resolveWith(
+        (states) => texts.labelMedium?.copyWith(color: whenSelected(states)),
+      ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: Colors.transparent,
+      indicatorColor: colors.secondaryContainer,
+      labelType: .all,
+      selectedIconTheme: IconThemeData(color: colors.primary),
+      selectedLabelTextStyle: texts.labelMedium?.copyWith(
+        color: colors.primary,
+      ),
+      unselectedLabelTextStyle: texts.labelMedium,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: colors.surface,
+      shape: rounded(14),
+    ),
+    snackBarTheme: SnackBarThemeData(behavior: .floating, shape: rounded(12)),
+  );
 }

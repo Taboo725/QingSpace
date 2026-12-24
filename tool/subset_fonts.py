@@ -31,8 +31,9 @@ into that directory for you.
 from __future__ import annotations
 
 import argparse
+import glob
+import json
 import os
-import re
 import shutil
 import sys
 
@@ -70,21 +71,19 @@ SUPPLEMENT = set(
 )
 
 
-def source_literals() -> set[str]:
-    """Every character appearing in a Dart string literal under lib/.
+def interface_chars() -> set[str]:
+    """Every character in the app's own texts, lib/l10n/*.arb.
 
-    Guarantees the app's own UI text renders in the bundled face even if a
-    character somehow falls outside GB2312.
+    Guarantees that they render in the bundled face even if a character somehow
+    falls outside GB2312.
     """
     chars: set[str] = set()
-    pattern = re.compile(r"'([^'\\\n]*)'|\"([^\"\\\n]*)\"")
-    for root, _, files in os.walk(os.path.join(REPO_ROOT, 'lib')):
-        for name in files:
-            if not name.endswith('.dart'):
-                continue
-            text = open(os.path.join(root, name), encoding='utf-8').read()
-            for single, double in pattern.findall(text):
-                chars.update(single or double)
+    for path in glob.glob(os.path.join(REPO_ROOT, 'lib', 'l10n', '*.arb')):
+        with open(path, encoding='utf-8') as file:
+            messages = json.load(file)
+        for key, text in messages.items():
+            if not key.startswith('@'):
+                chars.update(text)
     return chars
 
 
@@ -100,7 +99,7 @@ def build_charset() -> set[str]:
         (0xFF00, 0xFFEF),  # Fullwidth forms
     )
     charset |= SUPPLEMENT
-    charset |= source_literals()
+    charset |= interface_chars()
     return {c for c in charset if c.isprintable() or c == ' '}
 
 

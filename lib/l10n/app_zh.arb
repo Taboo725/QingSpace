@@ -1,0 +1,334 @@
+{
+  "@@locale": "zh",
+  "appName": "晴空",
+  "home": "主页",
+  "moments": "随记",
+  "diaries": "日记",
+  "letters": "信件",
+  "gallery": "相册",
+  "allPosts": "全部文章",
+  "settings": "设置",
+  "save": "保存",
+  "publish": "发布",
+  "edit": "编辑",
+  "delete": "删除",
+  "cancel": "取消",
+  "done": "完成",
+  "close": "关闭",
+  "clear": "清除",
+  "retry": "重试",
+  "refresh": "刷新",
+  "undo": "撤销",
+  "redo": "重做",
+  "sort": "排序",
+  "openSettings": "前往设置",
+  "newestFirst": "最新在前",
+  "oldestFirst": "最早在前",
+  "byTitle": "按标题",
+  "notSet": "未设置",
+  "noDate": "未注明日期",
+  "saving": "正在保存…",
+  "uploading": "正在上传图片 {done}/{total}…",
+  "@uploading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "discardTitle": "放弃更改？",
+  "discardMessage": "刚才写下的内容还没有保存。",
+  "discard": "放弃",
+  "overwriteTitle": "内容已在别处更新",
+  "overwriteMessage": "你打开之后，这篇文章又有了新的版本。继续保存会用你的版本覆盖它。",
+  "overwrite": "覆盖保存",
+  "errorNotConfigured": "还没有连接数据仓库。\n在设置里填好 GitHub 仓库，就可以开始记录了。",
+  "errorNetwork": "网络连接失败，请稍后再试",
+  "errorUnauthorized": "访问令牌无效或已过期，请在设置中更新",
+  "errorForbidden": "访问被拒绝：令牌权限不足，或请求过于频繁",
+  "errorNotFound": "找不到仓库或分支，请检查设置",
+  "errorStale": "内容已在别处更改，请刷新后再试",
+  "errorServer": "服务器返回错误（{status}）",
+  "@errorServer": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "errorMalformed": "数据文件格式有误：{detail}",
+  "@errorMalformed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUnknown": "出了点问题，请重试",
+  "togetherFor": "我们已经在一起",
+  "days": "天",
+  "since": "始于 {date}",
+  "@since": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLeft": "天后",
+  "nextUp": "接下来：{title}，{days, plural, =0{就在今天} other{还有 {days} 天}}",
+  "@nextUp": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "birthday": "生日",
+  "lunarBirthday": "农历生日",
+  "birthdayOf": "{name}的生日",
+  "@birthdayOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarBirthdayOf": "{name}的农历生日",
+  "@lunarBirthdayOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarDate": "农历{date}",
+  "@lunarDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "valentinesDay": "情人节",
+  "qixi": "七夕",
+  "daysTogether": "在一起 {days} 天",
+  "@daysTogether": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsTogether": "{years} 周年纪念日",
+  "@yearsTogether": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "greetingBirthday": "生日快乐！",
+  "greetingLove": "节日快乐，我的爱人",
+  "greetingTogether": "谢谢你一直都在",
+  "onThisDay": "那年今日",
+  "memoryLane": "旧日时光",
+  "anotherMemory": "换一条",
+  "newPost": "写点什么",
+  "editPost": "编辑",
+  "noPosts": "还没有文章，写下第一篇吧",
+  "postCount": "{count} 篇",
+  "@postCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readingTime": "{words} 字  ·  约 {minutes} 分钟",
+  "@readingTime": {
+    "placeholders": {
+      "words": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "wordCount": "{count} 字",
+  "@wordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleHint": "标题",
+  "titleMissing": "给它起个标题吧",
+  "bodyHint": "写下今天的故事…",
+  "deletePostTitle": "删除这篇文章？",
+  "deletePostMessage": "文中的图片也会一并删除。",
+  "postDetails": "文章属性",
+  "author": "作者",
+  "tags": "标签",
+  "addTag": "添加标签",
+  "summary": "摘要",
+  "summaryHint": "显示在列表里的一两句话",
+  "postNumber": "编号",
+  "postNumberHint": "发布时自动编号",
+  "customFields": "自定义字段",
+  "addField": "添加字段",
+  "fieldNameHint": "字段名，例如「天气」",
+  "addImages": "插入图片",
+  "removeImage": "移除图片",
+  "imageCaption": "图片说明",
+  "imageCaptionHint": "显示在图片下方",
+  "imageFailed": "加载失败，点击重试",
+  "formatHeading": "标题",
+  "formatBold": "加粗",
+  "formatItalic": "斜体",
+  "formatStrikethrough": "删除线",
+  "formatQuote": "引用",
+  "formatBullets": "无序列表",
+  "formatNumbers": "有序列表",
+  "newMoment": "记录此刻",
+  "editMoment": "编辑随记",
+  "noMoments": "还没有随记，记录第一个瞬间吧",
+  "momentCount": "{count} 条",
+  "@momentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "momentHint": "此刻在想什么？",
+  "momentEmpty": "写点什么，或者放一张照片",
+  "mood": "心情",
+  "filterByDay": "只看某一天",
+  "deleteMomentTitle": "删除这条随记？",
+  "deleteMomentMessage": "配图也会一并删除。",
+  "newPhoto": "添加照片",
+  "editPhoto": "编辑照片",
+  "noPhotos": "相册还是空的，放第一张照片进来吧",
+  "captionHint": "写一句说明…",
+  "photoMissing": "请先选择照片",
+  "addPhoto": "点击选择照片，或直接拖到这里",
+  "replacePhoto": "更换照片",
+  "removePhoto": "移除照片",
+  "deletePhotoTitle": "删除这张照片？",
+  "deletePhotoMessage": "它也会从数据仓库中移除。",
+  "profile": "我们",
+  "welcomeTitle": "欢迎",
+  "welcomeMessage": "从这里开始你们的故事",
+  "welcomeStart": "开始",
+  "you": "你",
+  "partner": "TA",
+  "name": "名字",
+  "startDate": "在一起的日子",
+  "startDateHint": "故事开始的那一天",
+  "startDateMissing": "请先选择在一起的日子",
+  "dataSources": "数据来源",
+  "githubDescription": "存放所有内容的仓库",
+  "giteeDescription": "只读镜像，加快国内访问（选填）",
+  "accessToken": "访问令牌",
+  "accessTokenHelp": "只保存在这台设备上，也只会发送给对应的托管平台。需要仓库内容的读写权限。",
+  "showToken": "显示或隐藏",
+  "createToken": "创建令牌",
+  "repoOwner": "用户名",
+  "repoName": "仓库名",
+  "repoBranch": "分支",
+  "connected": "已连接到 {host}",
+  "@connected": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "readFrom": "读取来源",
+  "readingFrom": "当前使用 {host}",
+  "@readingFrom": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "fastest": "自动选择",
+  "mirror": "镜像同步",
+  "mirrorUnchecked": "点击检查 Gitee 是否与 GitHub 一致",
+  "mirrorSynced": "Gitee 与 GitHub 一致",
+  "mirrorBehind": "Gitee 还没有同步到最新，稍后会自动更新",
+  "hostUnreachable": "无法连接 {host}",
+  "@hostUnreachable": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "appearance": "外观",
+  "paletteName": "{palette, select, classic{极简主义} forest{绿野仙踪} sunset{落日余晖} lavender{紫韵流芳} cyan{碧水青天} other{繁花如梦}}",
+  "@paletteName": {
+    "placeholders": {
+      "palette": {
+        "type": "String"
+      }
+    }
+  },
+  "about": "关于",
+  "versionAndBuild": "版本 {version}（{build}）",
+  "@versionAndBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "changelog": "更新日志",
+  "sourceCode": "开源仓库",
+  "checkForUpdate": "检查更新",
+  "checkAutomatically": "启动时自动检查",
+  "checkAutomaticallyHint": "每天最多一次",
+  "upToDate": "已是最新版本",
+  "updateAvailable": "发现新版本 {version}",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "currentVersion": "当前版本 {version}",
+  "@currentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "installNow": "立即更新",
+  "goToDownload": "前往下载",
+  "later": "稍后",
+  "skipVersion": "跳过此版本",
+  "installerUnavailable": "无法启动安装程序，请允许晴空安装应用后重试",
+  "development": "开发",
+  "debugMode": "调试模式",
+  "debugModeHint": "显示全部文章，并可更改今天的日期",
+  "debugDate": "今天的日期",
+  "debugDateReal": "使用真实日期",
+  "notAPicture": "有些文件不是能显示的图片，已跳过",
+  "fieldNameInvalid": "这个名称已有专门的用途，或含有不能使用的符号",
+  "postUnreadable": "这个文件不是 UTF-8 编码，无法显示。请在仓库里把它另存为 UTF-8 后再打开。"
+}

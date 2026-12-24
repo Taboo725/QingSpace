@@ -11,8 +11,8 @@ import 'package:qing_space/features/posts/post_store.dart';
 import '../support/fake_hosts.dart';
 
 const files = {
-  'data/posts/2025-04-29-slug.md':
-      '---\ntitle: Spring\nid: 7\ncategory: Diaries\n---\n\n'
+  'data/posts/slug.md':
+      '---\ntitle: Spring\nid: 7\ndate: 2025-04-29\ncategory: Diaries\n---\n\n'
       'Text\n\n![](/images/posts/1.jpg)\n\n![](/images/posts/shared.jpg)\n',
   'data/posts/Letter.md':
       '---\ntitle: Letter\ndate: 2026-01-01\ncategory: Letters\n---\n\n'
@@ -97,18 +97,18 @@ void main() {
     },
   );
 
-  test('lists a file it cannot read, and all the others as usual', () async {
+  test('lists files it cannot read, and all the others as usual', () async {
     final (store, hosts, _) = await open({
       ...files,
       'data/posts/照片.md': [0xD5, 0xD5, 0xC6, 0xAC], // the same in GBK
+      'data/posts/quote.md': '---\ntitle: "open\n---\n\nText',
     });
-    expect(store.items, hasLength(3));
-    final post = store.items.last;
-    expect(post.title, '照片');
-    expect(post.isReadable, isFalse);
-    expect(store.inCategory(.diaries), contains(post));
-    await store.delete(post);
-    expect(hosts.files.keys, isNot(contains(post.path)));
+    expect(store.items, hasLength(4));
+    final unreadable = store.items.where((post) => post.problem != null);
+    expect(unreadable.map((post) => post.title), {'照片', 'quote'});
+    expect(store.inCategory(.diaries), containsAll(unreadable));
+    await store.delete(unreadable.first);
+    expect(hosts.files, hasLength(files.length + 1));
   });
 
   test('saves a new post with its images in one commit', () async {
@@ -147,7 +147,7 @@ void main() {
         post.copyWith(body: '${post.body}\n\nMore'),
         original: post,
       );
-      expect(saved.path, 'data/posts/2025-04-29-slug.md');
+      expect(saved.path, 'data/posts/slug.md');
       expect(hosts.files[saved.path], endsWith('More\n'));
       expect(store.items, hasLength(2));
     });
@@ -159,7 +159,7 @@ void main() {
         post.copyWith(meta: post.meta.merge({'title': 'Summer'}), body: 'Text'),
         original: post,
       );
-      expect(saved.path, 'data/posts/2025-04-29-Summer.md');
+      expect(saved.path, 'data/posts/Summer.md');
       expect(hosts.files.keys, isNot(contains(post.path)));
       expect(hosts.files.keys, isNot(contains('images/posts/1.jpg')));
       expect(

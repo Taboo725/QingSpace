@@ -47,7 +47,7 @@ iOS / macOS 可自行从源码构建，但因 Apple 要求付费开发者账号�
 - **双数据源**：GitHub 为唯一写入源；可选 Gitee 镜像加速国内读取
 - **应用内更新**：从 GitHub Releases 检查并安装新版本
 - **多主题**：内置六套配色
-- **中英双语**：跟随系统语言
+- **中英双语**：跟随系统语言，也可在设置中指定
 - **数据自持**：内容存在你自己的仓库里，没有第三方服务器，没有厂商锁定
 
 ## 🚀 快速上手
@@ -93,6 +93,23 @@ flutter build apk  # 构建 Android 包
     ├── posts/
     ├── moments/
     └── gallery/
+```
+
+手写的文章只要符合下面的格式，也会显示出来：
+
+```markdown
+---
+title: 海边的一天
+id: 12
+date: 2025-08-02 21:30:00
+category: Diaries # 或 Letters
+author: [Alex]
+tags: [旅行]
+---
+
+正文，Markdown 格式。
+
+![图片说明](/images/posts/2025.08.02_1f3870be.jpg)
 ```
 
 全部是纯文本的 Markdown 与 YAML。即使有一天不再使用 QingSpace，

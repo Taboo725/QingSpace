@@ -108,13 +108,6 @@ void main() {
       expect(selectApk(apks, null), isNull);
       expect(selectApk(const [], 'arm64-v8a'), isNull);
     });
-
-    test('may be a universal one', () {
-      final universal = [asset('QingSpace-1.1.0-android.apk')];
-      for (final abi in ['arm64-v8a', 'riscv64', null]) {
-        expect(selectApk(universal, abi), universal.single);
-      }
-    });
   });
 
   group('UpdateService', () {

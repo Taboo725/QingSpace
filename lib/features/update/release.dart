@@ -62,12 +62,8 @@ final _androidAbi = switch (Abi.current()) {
   _ => null,
 };
 
-final _abiInName = RegExp('arm64-v8a|armeabi-v7a|x86_64|x86');
-
 /// Picks the package to install on a device with architecture [abi].
 ///
-/// A package for the wrong architecture installs fine and then crashes, so
-/// without a match only one that names no architecture at all will do.
+/// One for the wrong architecture would install fine and then crash.
 ReleaseAsset? selectApk(List<ReleaseAsset> apks, String? abi) =>
-    apks.where((apk) => abi != null && apk.name.contains(abi)).firstOrNull ??
-    apks.where((apk) => !_abiInName.hasMatch(apk.name)).singleOrNull;
+    apks.where((apk) => abi != null && apk.name.contains(abi)).firstOrNull;

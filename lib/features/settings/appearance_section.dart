@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/appearance.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/palette.dart';
@@ -12,7 +13,7 @@ class AppearanceSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final store = context.watch<PaletteStore>();
+    final store = context.watch<AppearanceStore>();
     return SettingsSection(
       title: l10n.appearance,
       children: [
@@ -28,10 +29,20 @@ class AppearanceSection extends StatelessWidget {
                   color: palette.primary,
                   label: l10n.paletteName(palette.name),
                   isSelected: palette == store.palette,
-                  onTap: () => store.select(palette),
+                  onTap: () => store.palette = palette,
                 ),
             ],
           ),
+        ),
+        SettingsChoice(
+          icon: Icons.translate_rounded,
+          title: l10n.language,
+          options: {
+            for (final language in Language.values)
+              language: language.label ?? l10n.languageSystem,
+          },
+          selected: store.language,
+          onSelected: (language) => store.language = language,
         ),
       ],
     );

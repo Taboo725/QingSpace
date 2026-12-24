@@ -36,8 +36,8 @@ void main() {
   group('images', () {
     const source =
         'Before\n\n'
-        '![海边](/images/posts/1.jpg "title")\n\n'
-        '<div align="center"><img src="/assets/2.jpg" width="50%"></div>\n\n'
+        '![海边](/images/posts/1.jpg)\n\n'
+        '![](https://example.com/2.jpg)\n\n'
         'After';
 
     test('are single characters that turn back into what they were', () {

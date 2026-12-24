@@ -21,10 +21,10 @@ import 'support/harness.dart';
 
 final files = <String, Object>{
   'data/posts/2025-08-02-sea.md':
-      '---\ntitle: The sea\ncategory: Diaries\nabstract: Shells\n'
+      '---\ntitle: The sea\ndate: 2025-08-02\ncategory: Diaries\nabstract: Shells\n'
       'tags: [travel]\n---\n\n'
       'First **bold** line\nsecond line\n\n'
-      '<div align="center"><img src="/assets/a.png"></div>\n\n'
+      '![](/images/posts/a.png)\n\n'
       '[link](https://example.com)\n',
   'data/posts/Dear.md':
       '---\ntitle: Dear\ndate: 2026-02-14\ncategory: Letters\n---\n\nYou',
@@ -105,12 +105,12 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Ada');
 
       // There is no start date yet.
-      final begin = find.text('Begin');
+      final begin = find.text('Begin Our Story');
       await tester.tap(begin);
       await tester.pumpAndSettle();
       expect(find.byType(ProfilePage), findsOneWidget);
 
-      await tester.tap(find.text('The day it all began'));
+      await tester.tap(find.text('The day your story began'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
@@ -125,7 +125,7 @@ void main() {
       await travelTo(tester, DateTime(2026, 5, 20));
       await settleImages(tester);
       expect(find.text('531'), findsOneWidget);
-      expect(find.text('600 days together'), findsOneWidget);
+      expect(find.text('600-Day Anniversary'), findsOneWidget);
       expect(find.text('ON THIS DAY'), findsOneWidget);
       expect(find.text('Then'), findsOneWidget);
     });
@@ -133,7 +133,7 @@ void main() {
     testWidgets('celebrates on the day itself', (tester) async {
       await pumpApp(tester, FakeHosts(files), locale: english);
       await travelTo(tester, DateTime(2025, 12, 6));
-      expect(find.text('First anniversary'), findsOneWidget);
+      expect(find.text('1-Year Anniversary'), findsOneWidget);
       expect(find.text('Thank you for being here'), findsOneWidget);
     });
   });
@@ -192,7 +192,7 @@ void main() {
       final hosts = FakeHosts(files);
       await pumpApp(tester, hosts, locale: english);
       await open(tester, 'Moments');
-      await tester.tap(find.byTooltip('New moment'));
+      await tester.tap(find.byTooltip('New Moment'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Right now');
       await save(tester, 'Publish');
@@ -204,7 +204,7 @@ void main() {
       final hosts = FakeHosts(files);
       await pumpApp(tester, hosts, locale: english);
       await open(tester, 'Moments');
-      await tester.tap(find.byTooltip('New moment'));
+      await tester.tap(find.byTooltip('New Moment'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '\n　　Right now\n');
       FakeClipboard(tester, image: onePixelPng);
@@ -363,6 +363,29 @@ void main() {
     await tester.tap(failed.first);
     await settleImages(tester);
     expect(failed.evaluate().length, lessThan(2));
+  });
+
+  testWidgets('speaks the language that was chosen', (tester) async {
+    await pumpApp(tester, FakeHosts(files), locale: english);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('中文'));
+    await tester.tap(find.text('中文'));
+    await tester.pumpAndSettle();
+    expect(find.text('设置'), findsOneWidget);
+    await back(tester);
+    expect(find.text('主页'), findsWidgets);
+    expect(find.text('Moments'), findsNothing);
+    // Dates and the texts of Flutter itself come along.
+    await open(tester, '随记');
+    expect(find.text('2025年5月'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('设置'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('跟随系统'));
+    await tester.tap(find.text('跟随系统'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
   });
 
   testWidgets('switching pages keeps the place in the list', (tester) async {

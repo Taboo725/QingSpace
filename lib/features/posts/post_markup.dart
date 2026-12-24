@@ -6,24 +6,20 @@ library;
 
 import 'package:markdown/markdown.dart' as md;
 
+import '../../core/utils/strings.dart';
+
 // ── Images ──────────────────────────────────────────────────────────────────
 
-/// An image in the text of a post, written in Markdown or HTML.
+/// Directory that post images live in.
+const postImageDirectory = 'images/posts';
+
+/// An image in the text of a post: `![caption](/images/posts/a.jpg)`.
 class ImageMarkup {
   ImageMarkup._(this._match);
 
   final RegExpMatch _match;
 
-  /// More forgiving than Markdown proper about spaces in the file name.
-  static final _pattern = RegExp(
-    // ![alt](<path>) or ![alt](path "title")
-    r'!\[(?<alt>(?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]\('
-    r'[ \t]*(?:<(?<quoted>[^<>\n]+)>|(?<path>(?:[^()\n]|\([^()\n]*\))+?))'
-    r"""(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'))?[ \t]*\)"""
-    // <img src="path">, found in posts imported from an earlier blog
-    r"""|<img\s[^>]*?src\s*=\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>[^"'\s>]+))[^>]*>""",
-    caseSensitive: false,
-  );
+  static final _pattern = RegExp(r'!\[([^\[\]\n]*)\]\(([^\s()]+)\)');
 
   /// The images in [text], in order.
   static Iterable<ImageMarkup> allIn(String text) =>
@@ -32,49 +28,24 @@ class ImageMarkup {
   int get start => _match.start;
   int get end => _match.end;
 
-  /// All of it, as written.
-  String get source => _match[0]!;
+  String get alt => _match[1]!;
 
-  String get alt => _match.namedGroup('alt') ?? '';
+  /// Which image it is, as written.
+  String get reference => _match[2]!;
 
-  /// Which image it is, as written; see [resolveImage].
-  String get reference => const [
-    'quoted',
-    'path',
-    'double',
-    'single',
-    'bare',
-  ].map(_match.namedGroup).nonNulls.first.trim();
-}
+  /// The repository path of the image, or its URL if it is on another website.
+  String get path => pathOf(reference);
 
-/// Directory that post images live in.
-const postImageDirectory = 'images/posts';
-
-/// Turns the [reference] of an image in a post into a repository path or URL.
-///
-/// Imported posts point at their images in several ways (`/assets/a.jpg`,
-/// `source/assets/a.jpg`, plain `a.jpg`), all of which now live in one place.
-String resolveImage(String reference) {
-  if (reference.startsWith(RegExp('https?://'))) return reference;
-  final path = _decode(reference).replaceFirst(RegExp(r'^\.?/'), '');
-  final isImported =
-      !path.contains('/') || path.startsWith(RegExp('(?:source/)?assets/'));
-  return isImported ? '$postImageDirectory/${path.split('/').last}' : path;
-}
-
-String _decode(String reference) {
-  try {
-    return Uri.decodeFull(reference);
-  } on Object {
-    // A literal % in the file name, or escapes in some other encoding.
-    return reference;
+  /// See [path]. References are encoded like any address on the web.
+  static String pathOf(String reference) {
+    if (isUrl(reference)) return reference;
+    try {
+      return repoPath(Uri.decodeFull(reference));
+    } on Object {
+      return repoPath(reference); // a literal % in the file name
+    }
   }
 }
-
-/// Every image [body] shows, resolved.
-Set<String> imagesIn(String body) => {
-  for (final image in ImageMarkup.allIn(body)) resolveImage(image.reference),
-};
 
 /// Whether [text] refers to the file at [path] in any way at all: as an image,
 /// as a link, in a field of the frontmatter, or in an entry of a data file.
@@ -136,38 +107,19 @@ class _InlineStyleSyntax extends md.InlineSyntax {
 
 // ── Reading ─────────────────────────────────────────────────────────────────
 
-final _wrapperTag = RegExp(r'</?div[^>]*>', caseSensitive: false);
-final _anyTag = RegExp(r'</?[a-zA-Z][^>\n]*>');
 final _link = RegExp(r'\[([^\]\n]*)\]\([^)\n]*\)');
 final _marks = RegExp(
   r'^\s*(?:#{1,6}|>|[-*+]|\d+[.)])\s+|[*_`~]+|^-{3,}$',
   multiLine: true,
 );
 
-/// [body] ready to be rendered: the HTML of imported posts turned to Markdown,
-/// images written the way any renderer understands, and every image that has a
-/// line to itself in a paragraph of its own.
-String normalise(String body) {
-  final text = StringBuffer();
-  var position = 0;
-  for (final image in ImageMarkup.allIn(body)) {
-    final path = resolveImage(image.reference);
-    final address = path.startsWith('http')
-        ? path.replaceAll(' ', '%20')
-        : path.split('/').map(Uri.encodeComponent).join('/');
-    text
-      ..write(body.substring(position, image.start))
-      ..write('![${image.alt}](<$address>)');
-    position = image.end;
-  }
-  text.write(body.substring(position));
-  return '$text'
-      .replaceAll(_wrapperTag, '\n')
-      .replaceAllMapped(_imageLine, (match) => '\n${match[0]}\n');
-}
+/// [body] with every image that has a line to itself in a paragraph of its own.
+/// The renderer would otherwise set it like a word in the text around it.
+String separateImages(String body) =>
+    body.replaceAllMapped(_imageLine, (match) => '\n${match[0]}\n');
 
 final _imageLine = RegExp(
-  r'^[ \t]*(?:!\[.*\]\(<[^>\n]*>\)[ \t]*)+$',
+  '^[ \\t]*(?:${ImageMarkup._pattern.pattern}[ \\t]*)+\$',
   multiLine: true,
 );
 
@@ -176,7 +128,6 @@ final _imageLine = RegExp(
 int countWords(String body) {
   final text = body
       .replaceAll(ImageMarkup._pattern, ' ')
-      .replaceAll(_anyTag, ' ')
       .replaceAllMapped(_link, (match) => match[1]!)
       .replaceAll(_marks, '');
   return _word.allMatches(text).length;

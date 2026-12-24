@@ -1,5 +1,6 @@
 import '../../core/repo/yaml_store.dart';
 import '../../core/utils/dates.dart';
+import '../../core/utils/strings.dart';
 import 'gallery_photo.dart';
 
 /// The pictures listed in `data/gallery.yml`.
@@ -14,10 +15,10 @@ class GalleryStore extends YamlStore<GalleryPhoto> {
 
   @override
   GalleryPhoto? decode(Map<Object?, Object?> record) {
-    final photo = photoPath(record['url']);
+    final photo = textOrNull(record['url']);
     if (photo == null) return null;
     return GalleryPhoto(
-      photo: photo,
+      photo: repoPath(photo),
       caption: '${record['caption'] ?? ''}',
       date: parseDate(record['date']),
     );
@@ -26,7 +27,7 @@ class GalleryStore extends YamlStore<GalleryPhoto> {
   @override
   Map<String, Object?> encode(GalleryPhoto item) => {
     // Root-relative, as this file has always had it.
-    'url': item.photo.startsWith('http') ? item.photo : '/${item.photo}',
+    'url': isUrl(item.photo) ? item.photo : '/${item.photo}',
     'caption': item.caption,
     'date': item.date?.isoDay,
   };

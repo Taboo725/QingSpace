@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/app_clock.dart';
+import 'core/appearance.dart';
 import 'core/l10n.dart';
 import 'core/repo/content_repository.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/palette.dart';
 import 'features/gallery/gallery_store.dart';
 import 'features/home/home_page.dart';
 import 'features/moments/moment_store.dart';
@@ -32,7 +32,7 @@ class QingSpaceApp extends StatelessWidget {
   Widget build(BuildContext context) => MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => AppClock()),
-      ChangeNotifierProvider(create: (_) => PaletteStore(prefs)),
+      ChangeNotifierProvider(create: (_) => AppearanceStore(prefs)),
       ChangeNotifierProvider(create: (_) => ProfileStore(prefs)),
       ChangeNotifierProvider(
         create: (_) => repository ?? ContentRepository(prefs),
@@ -45,11 +45,12 @@ class QingSpaceApp extends StatelessWidget {
         dispose: (_, service) => service.dispose(),
       ),
     ],
-    child: Builder(
-      builder: (context) => MaterialApp(
+    child: Consumer<AppearanceStore>(
+      builder: (context, appearance, _) => MaterialApp(
         onGenerateTitle: (context) => context.l10n.appName,
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(context.watch<PaletteStore>().palette),
+        theme: buildTheme(appearance.palette),
+        locale: appearance.language.locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routes: {'/settings': (_) => const SettingsPage()},

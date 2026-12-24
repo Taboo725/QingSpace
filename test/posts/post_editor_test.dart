@@ -51,7 +51,7 @@ Future<FakeHosts> startPost(WidgetTester tester) async {
   await pumpApp(tester, hosts, locale: const Locale('en'));
   await tester.tap(find.text('Diaries').last);
   await tester.pumpAndSettle();
-  await tester.tap(find.byTooltip('New post'));
+  await tester.tap(find.byTooltip('New Post'));
   await tester.pumpAndSettle();
   return hosts;
 }
@@ -347,12 +347,12 @@ void main() {
     await startPost(tester);
     await tester.enterText(body, 'precious');
     await tester.pump();
-    await tester.tap(find.byTooltip('Details'));
+    await tester.tap(find.byTooltip('Post Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Custom fields'), findsOneWidget);
+    expect(find.text('Custom Properties'), findsOneWidget);
     await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
     await tester.pumpAndSettle();
-    expect(find.text('Custom fields'), findsNothing);
+    expect(find.text('Custom Properties'), findsNothing);
     expect(find.text('Discard changes?'), findsNothing);
     expect(controllerOf(tester).text, 'precious');
   });
@@ -360,9 +360,9 @@ void main() {
   testWidgets('saves with the details open', (tester) async {
     final hosts = await startPost(tester);
     await tester.enterText(find.byType(TextField).first, 'Fresh');
-    await tester.tap(find.byTooltip('Details'));
+    await tester.tap(find.byTooltip('Post Settings'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Add a tag'), 'sea');
+    await tester.enterText(find.widgetWithText(TextField, 'Add Tag'), 'sea');
     await press(tester, LogicalKeyboardKey.keyS, control: true);
     await tester.pumpAndSettle();
     expect(body, findsNothing, reason: 'the page is closed, not the panel');
@@ -379,9 +379,9 @@ void main() {
     tester,
   ) async {
     final hosts = await openPost(tester);
-    await tester.tap(find.byTooltip('Details'));
+    await tester.tap(find.byTooltip('Post Settings'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Add a tag'), 'sea');
+    await tester.enterText(find.widgetWithText(TextField, 'Add Tag'), 'sea');
     await goBack(tester);
     await save(tester);
     expect(hosts.files[path], contains('tags: [sea]'));
@@ -403,7 +403,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Details'));
+    await tester.tap(find.byTooltip('Post Settings'));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).last, const Offset(0, -400));
     await tester.pumpAndSettle();
@@ -414,34 +414,35 @@ void main() {
     expect(field('note').controller!.text, 'one\ntwo');
     await tester.enterText(find.widgetWithText(TextField, 'note'), 'one\n2');
 
-    await tester.tap(find.text('Add a field'));
+    await tester.tap(find.text('Add Field'));
     await tester.pumpAndSettle();
-    for (final name in ['tags', '-x', '@home']) {
-      await tester.enterText(find.byType(TextField).last, name);
-      await tester.tap(find.text('Done'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('This name is taken'), findsOneWidget);
-    }
-    await tester.tap(find.text('Cancel'));
+    await tester.enterText(find.byType(TextField).last, 'tags');
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('This name already'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '@home: 1');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, '@home: 1'), 'yes');
     await goBack(tester);
     await save(tester);
     expect(hosts.files[path], contains('stops: [a, "b, c"]\n'));
     expect(hosts.files[path], contains(r'note: "one\n2"'));
+    expect(hosts.files[path], contains('"@home: 1": yes\n'));
   });
 
   testWidgets('edits the details', (tester) async {
     final hosts = await openPost(tester);
-    await tester.tap(find.byTooltip('Details'));
+    await tester.tap(find.byTooltip('Post Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ada'));
     await tester.enterText(
-      find.widgetWithText(TextField, 'Add a tag'),
+      find.widgetWithText(TextField, 'Add Tag'),
       'sea，summer',
     );
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add a field'));
+    await tester.tap(find.text('Add Field'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'weather');
     await tester.tap(find.text('Done'));

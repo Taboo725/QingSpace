@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/concurrency.dart';
 import '../utils/log.dart';
+import '../utils/strings.dart';
 import 'gitee_host.dart';
 import 'github_host.dart';
 import 'local_image.dart';
@@ -210,7 +211,7 @@ class ContentRepository extends ChangeNotifier {
   final _downloadSlots = Throttle(8);
 
   Future<File> _download(String path) async {
-    final sources = _isUrl(path)
+    final sources = isUrl(path)
         // Someone else's server: it must never see the repository's token.
         ? [(url: Uri.parse(path), headers: const <String, String>{})]
         : [
@@ -246,10 +247,8 @@ class ContentRepository extends ChangeNotifier {
         fileExtension: extension,
       );
 
-  static bool _isUrl(String path) => path.startsWith(RegExp('https?://'));
-
   String _cacheKey(String path) =>
-      _isUrl(path) ? path : '${github.owner}/${github.name}/$path';
+      isUrl(path) ? path : '${github.owner}/${github.name}/$path';
 
   // ── Writing ───────────────────────────────────────────────────────────────
 

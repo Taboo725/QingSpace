@@ -284,6 +284,8 @@
       }
     }
   },
+  "language": "语言",
+  "languageSystem": "跟随系统",
   "about": "关于",
   "versionAndBuild": "版本 {version}（{build}）",
   "@versionAndBuild": {
@@ -329,6 +331,5 @@
   "debugDate": "今天的日期",
   "debugDateReal": "使用真实日期",
   "notAPicture": "有些文件不是能显示的图片，已跳过",
-  "fieldNameInvalid": "这个名称已有专门的用途，或含有不能使用的符号",
-  "postUnreadable": "这个文件不是 UTF-8 编码，无法显示。请在仓库里把它另存为 UTF-8 后再打开。"
+  "fieldNameTaken": "这个名称已有专门的用途"
 }

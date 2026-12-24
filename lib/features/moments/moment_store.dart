@@ -19,7 +19,7 @@ class MomentStore extends YamlStore<Moment> {
     return Moment(
       date: date,
       content: '${record['content'] ?? ''}',
-      photo: photoPath(record['image']),
+      photo: textOrNull(record['image']),
       mood: textOrNull(record['mood']),
     );
   }

@@ -9,7 +9,6 @@ final _rule = RegExp(r'^(?:-{3,}|\*{3,}|_{3,})[ \t]*$');
 final _fence = RegExp(r'^[ \t]*(?:```|~~~)');
 final _code = RegExp(r'`[^`\n]+`');
 final _link = RegExp(r'\[([^\]\n]+)\]\([^)\n]*\)');
-final _tag = RegExp(r'</?[a-zA-Z][^>\n]*>');
 
 /// Matches the bullet or number that starts a list item.
 final listMarker = RegExp(r'^[ \t]*(?:[-*+]|(\d+)([.)]))[ \t]+');
@@ -138,9 +137,6 @@ class LiveMarkdown {
       paint(chars(match.start, match.start + 1), syntax);
       paint(chars(match.start + 1, textEnd), _type.link);
       paint(chars(textEnd, match.end), syntax);
-    }
-    for (final match in _tag.allMatches(prose)) {
-      paint(chars(match.start, match.end), syntax);
     }
     _styleInline(prose, start, syntax);
   }

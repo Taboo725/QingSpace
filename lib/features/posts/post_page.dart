@@ -71,7 +71,7 @@ class _PostPageState extends State<PostPage> {
         ),
         centerTitle: true,
         actions: [
-          if (_post.isReadable)
+          if (_post.problem == null)
             IconButton(
               icon: const Icon(Icons.edit_outlined),
               tooltip: context.l10n.edit,
@@ -124,10 +124,10 @@ class _Article extends StatelessWidget {
           ],
         ),
         const Padding(padding: .symmetric(vertical: 28), child: Divider()),
-        if (post.isReadable)
-          PostBody(post.body)
+        if (post.problem case final problem?)
+          Text(context.l10n.describe(problem), style: context.texts.bodyLarge)
         else
-          Text(context.l10n.postUnreadable, style: context.texts.bodyLarge),
+          PostBody(post.body),
       ],
     ),
   );
@@ -158,7 +158,7 @@ class PostBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MarkdownBody(
-    data: normalise(markdown),
+    data: separateImages(markdown),
     styleSheet: PostTypography.of(context).styleSheet,
     inlineSyntaxes: inlineStyleSyntaxes,
     // Line breaks appear where they were typed, as they do in the editor.
@@ -169,7 +169,7 @@ class PostBody extends StatelessWidget {
     imageBuilder: (uri, _, alt) => PostFigure(
       caption: alt ?? '',
       image: ViewablePhoto(
-        resolveImage('$uri'),
+        ImageMarkup.pathOf('$uri'),
         caption: alt ?? '',
         expand: false,
       ),

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qing_space/core/theme/palette.dart';
 import 'package:qing_space/features/profile/couple_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,16 +60,5 @@ void main() {
     reopened = ProfileStore(prefs).profile!;
     expect(reopened.me.birthday, isNull);
     expect(reopened.me.lunarBirthday, isNull);
-  });
-
-  test('the colour theme is stored by position', () async {
-    final prefs = await preferences({'app_theme_mode': 5});
-    expect(PaletteStore(prefs).palette, Palette.sakura);
-    await PaletteStore(prefs).select(.forest);
-    expect(prefs.getInt('app_theme_mode'), 1);
-    expect(
-      PaletteStore(await preferences({'app_theme_mode': 99})).palette,
-      Palette.classic,
-    );
   });
 }

@@ -27,22 +27,7 @@ extension CalendarDay on DateTime {
 
 final _isoDay = DateFormat('yyyy-MM-dd');
 final _isoSecond = DateFormat('yyyy-MM-dd HH:mm:ss');
-final _loose = RegExp(
-  r'(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?',
-);
 
-/// Reads a date out of [value], or returns null when it holds none.
-///
-/// Content files are also written by hand, so on top of ISO 8601 this accepts
-/// unpadded numbers (`2025-4-9 8:05`) and surrounding text.
-DateTime? parseDate(Object? value) {
-  if (value is DateTime) return value;
-  if (value == null) return null;
-  final text = value.toString();
-  if (DateTime.tryParse(text) case final parsed?) return parsed.toLocal();
-
-  final match = _loose.firstMatch(text);
-  if (match == null) return null;
-  int part(int group) => int.parse(match.group(group) ?? '0');
-  return DateTime(part(1), part(2), part(3), part(4), part(5), part(6));
-}
+/// Reads the date in [value], or returns null when it holds none.
+DateTime? parseDate(Object? value) =>
+    DateTime.tryParse('${value ?? ''}')?.toLocal();

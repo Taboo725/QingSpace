@@ -4,6 +4,14 @@ String? textOrNull(Object? value) {
   return text.isEmpty ? null : text;
 }
 
+/// Whether [reference] is an address on the web, not a path in the repository.
+bool isUrl(String reference) => reference.startsWith(RegExp('https?://'));
+
+/// The repository path that a content file refers to as [reference]: some are
+/// written with a slash in front, the way web pages do.
+String repoPath(String reference) =>
+    reference.startsWith('/') ? reference.substring(1) : reference;
+
 /// [text] without empty lines at the start and white space at the end.
 ///
 /// Unlike [String.trim], this leaves the first line indented if it was: Chinese

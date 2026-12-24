@@ -210,7 +210,7 @@ class _EditableFigure extends StatelessWidget {
                 Image.memory(picked.bytes, cacheWidth: largePhotoWidth)
               else
                 RepoImage(
-                  resolveImage(image.reference!),
+                  ImageMarkup.pathOf(image.reference!),
                   decodeWidth: largePhotoWidth,
                   expand: false,
                 ),

@@ -268,8 +268,8 @@ class _PostEditorPageState extends State<PostEditorPage> {
             .letters => context.l10n.letters,
           }),
           showCheckmark: false,
-          selected: _draft.isIn(category),
-          onSelected: (_) => setState(() => _draft = _draft.movedTo(category)),
+          selected: _draft.category == category,
+          onSelected: (_) => _setMeta({'category': category.value}),
         ),
       Builder(
         builder: (context) => ActionChip(

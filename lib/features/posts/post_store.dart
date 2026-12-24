@@ -35,22 +35,18 @@ class PostStore extends ContentStore<Post> {
       return file == null
           ? null
           : _remember(Post.parse(file.text, path: path, sha: file.sha));
-    } on FormatException {
-      return Post.unreadable(path);
+    } on FormatException catch (problem) {
+      return Post.unreadable(path, problem);
     }
   }
 
   Post _remember(Post post) => _known[(post.path, post.sha!)] = post;
 
-  /// The posts in [category], or all of them. Files that cannot be read could
-  /// be in any; they are listed with the diaries, so as not to go unnoticed.
-  List<Post> inCategory(PostCategory? category) => category == null
-      ? items
-      : [
-          for (final post in items)
-            if (post.isReadable ? post.isIn(category) : category == .diaries)
-              post,
-        ];
+  /// The posts in [category], or all of them.
+  List<Post> inCategory(PostCategory? category) => [
+    for (final post in items)
+      if (category == null || post.category == category) post,
+  ];
 
   /// The number to give the next post, if the others are known.
   int? get nextId => isLoaded
@@ -107,7 +103,7 @@ class PostStore extends ContentStore<Post> {
   }
 
   void _checkUnchanged(Post post, Map<String, String> files) {
-    if (post.isReadable && files[post.path] != post.sha) {
+    if (post.problem == null && files[post.path] != post.sha) {
       throw const StaleContent();
     }
   }

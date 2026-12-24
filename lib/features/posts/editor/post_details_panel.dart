@@ -104,7 +104,7 @@ class _PostDetailsPanelState extends State<PostDetailsPanel> {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(hintText: l10n.postNumberHint),
-                onChanged: (text) => onChanged({'id': text}),
+                onChanged: (text) => onChanged({'id': int.tryParse(text)}),
               ),
             ),
             _Section(
@@ -293,10 +293,11 @@ class _FieldNameDialogState extends State<_FieldNameDialog> {
 
   void _submit() {
     final name = _name.text.trim();
-    if (Post.isValidField(name)) {
+    if (name.isEmpty) return;
+    if (Post.isCustomField(name)) {
       Navigator.pop(context, name);
     } else {
-      setState(() => _error = context.l10n.fieldNameInvalid);
+      setState(() => _error = context.l10n.fieldNameTaken);
     }
   }
 

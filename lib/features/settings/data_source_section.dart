@@ -40,7 +40,18 @@ class DataSourceSection extends StatelessWidget {
         ),
         // With a single copy there is nothing to choose or compare.
         if (repo.github.isComplete && repo.gitee.isComplete) ...[
-          _SourcePicker(repo),
+          SettingsChoice(
+            icon: Icons.swap_horiz_rounded,
+            title: l10n.readFrom,
+            subtitle: l10n.readingFrom(repo.active.label),
+            options: {
+              ReadSource.github: 'GitHub',
+              ReadSource.auto: l10n.fastest,
+              ReadSource.gitee: 'Gitee',
+            },
+            selected: repo.source,
+            onSelected: repo.setSource,
+          ),
           _MirrorTile(repo),
         ],
       ],
@@ -97,39 +108,6 @@ class _HostTile extends StatelessWidget {
         : description,
     onTap: () => _edit(context),
   );
-}
-
-class _SourcePicker extends StatelessWidget {
-  const _SourcePicker(this.repo);
-
-  final ContentRepository repo;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: .stretch,
-      children: [
-        ListTile(
-          leading: const Icon(Icons.swap_horiz_rounded),
-          title: Text(l10n.readFrom),
-          subtitle: Text(l10n.readingFrom(repo.active.label)),
-        ),
-        Padding(
-          padding: const .fromLTRB(20, 0, 20, 16),
-          child: SegmentedButton<ReadSource>(
-            segments: [
-              const ButtonSegment(value: .github, label: Text('GitHub')),
-              ButtonSegment(value: .auto, label: Text(l10n.fastest)),
-              const ButtonSegment(value: .gitee, label: Text('Gitee')),
-            ],
-            selected: {repo.source},
-            onSelectionChanged: (selection) => repo.setSource(selection.single),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 /// Tells whether the mirror has caught up with GitHub, when asked to.

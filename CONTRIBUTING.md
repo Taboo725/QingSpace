@@ -42,7 +42,7 @@ reproduce.
   replace a version nobody here has seen, and look at the files in the snapshot
   before deleting an image that seems unused.
 - **Leave alone what you do not understand.** People edit their content by hand.
-  `Frontmatter` and `YamlStore` rewrite only what changed, so comments and
+  `Frontmatter` and `YamlStore` edit the YAML in place, so comments and
   unknown fields survive. A file that cannot be parsed is an error, not an empty
   list — treating it as one has erased people's data before.
 - **Stores are the single source of truth.** Pages watch a store; they do not

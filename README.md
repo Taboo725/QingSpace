@@ -54,7 +54,7 @@ developer account to distribute signed builds.
 - **Dual data source** — GitHub as the single source of truth; optional Gitee mirror for faster reads inside China
 - **In-app updates** — Checks GitHub Releases; downloads and installs on Android
 - **Themes** — Six colour themes
-- **English and Chinese** — Follows the system language
+- **English and Chinese** — Follows the system language, or the one you choose
 - **Self-hosted** — Your data lives in *your* repository. No third-party server, no vendor lock-in.
 
 ## 🛠️ Tech Stack
@@ -89,7 +89,7 @@ flutter run
 ```
 
 On first launch, onboarding walks you through both names, your start date and
-your birthdays. Open **Settings → Data** to enter your token, username and
+your birthdays. Open **Settings → Data Sources** to enter your token, username and
 repository name; the app tells you right away whether it can connect.
 
 ### Build
@@ -126,6 +126,23 @@ Settings. QingSpace expects this layout and will create the paths as you go:
     ├── posts/
     ├── moments/
     └── gallery/
+```
+
+A post written by hand is picked up as well, if it looks like this:
+
+```markdown
+---
+title: A day at the sea
+id: 12
+date: 2025-08-02 21:30:00
+category: Diaries # or Letters
+author: [Alex]
+tags: [travel]
+---
+
+Text, in Markdown.
+
+![A caption](/images/posts/2025.08.02_1f3870be.jpg)
 ```
 
 Everything is plain Markdown and YAML. If you ever stop using QingSpace, your
@@ -172,9 +189,9 @@ only.
 
 | Setting | Where |
 |---------|-------|
-| GitHub token, username, repo, branch | Settings → Data. Stored in SharedPreferences, never committed. |
-| Gitee mirror (optional) | Settings → Data. *Fastest* races both hosts and keeps the one that answers first. |
-| Mirror sync status | Settings → Data → Mirror compares the newest commit on both hosts. |
+| GitHub token, username, repo, branch | Settings → Data Sources. Stored in SharedPreferences, never committed. |
+| Gitee mirror (optional) | Settings → Data Sources. *Auto* races both hosts and keeps the one that answers first. |
+| Mirror sync status | Settings → Data Sources → Mirror Sync Status compares the newest commit on both hosts. |
 | Theme | Settings → Appearance |
 | Automatic update checks | Settings → About |
 | Debug date override | Settings → Development (used to test "On This Day" and countdowns) |

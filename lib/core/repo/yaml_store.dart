@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:yaml/yaml.dart';
 import 'package:yaml_edit/yaml_edit.dart';
 
-import '../utils/strings.dart';
 import 'content_repository.dart';
 import 'content_store.dart';
 import 'github_host.dart';
@@ -15,11 +14,6 @@ abstract interface class PhotoRecord {
   /// Repository path (without a leading slash) or full URL of the photo.
   String? get photo;
 }
-
-/// Reads the path of a photo from a data file, where some are written with a
-/// slash in front.
-String? photoPath(Object? value) =>
-    textOrNull(value)?.replaceFirst(RegExp('^/'), '');
 
 /// A [ContentStore] kept as one YAML list, with its photos in a directory.
 ///

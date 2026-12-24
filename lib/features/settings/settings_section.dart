@@ -39,6 +39,54 @@ class SettingsSection extends StatelessWidget {
   );
 }
 
+/// A setting with a few options, all of them in view.
+class SettingsChoice<T> extends StatelessWidget {
+  const SettingsChoice({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+
+  /// What there is to choose from, by what it is called.
+  final Map<T, String> options;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    children: [
+      ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: switch (subtitle) {
+          final subtitle? => Text(subtitle),
+          null => null,
+        },
+      ),
+      Padding(
+        padding: const .fromLTRB(20, 0, 20, 16),
+        child: SegmentedButton<T>(
+          segments: [
+            for (final MapEntry(key: value, value: label) in options.entries)
+              ButtonSegment(value: value, label: Text(label)),
+          ],
+          selected: {selected},
+          onSelectionChanged: (selection) => onSelected(selection.single),
+        ),
+      ),
+    ],
+  );
+}
+
 /// One setting: what it is, how it is set, and what happens on a tap.
 class SettingsTile extends StatelessWidget {
   const SettingsTile({

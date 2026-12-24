@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// The colour themes to choose from.
 ///
@@ -19,25 +18,4 @@ enum Palette {
 
   /// A very light accent, for selected and highlighted backgrounds.
   final Color tint;
-}
-
-/// Remembers which [Palette] is in use.
-class PaletteStore extends ChangeNotifier {
-  PaletteStore(this._prefs)
-    : _palette =
-          Palette.values.elementAtOrNull(_prefs.getInt(_key) ?? 0) ??
-          Palette.classic;
-
-  static const _key = 'app_theme_mode';
-
-  final SharedPreferences _prefs;
-
-  Palette get palette => _palette;
-  Palette _palette;
-
-  Future<void> select(Palette palette) async {
-    _palette = palette;
-    notifyListeners();
-    await _prefs.setInt(_key, palette.index);
-  }
 }

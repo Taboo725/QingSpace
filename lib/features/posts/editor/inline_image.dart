@@ -7,23 +7,18 @@ import '../post_markup.dart';
 @immutable
 class InlineImage {
   /// One that the post already refers to as [reference].
-  const InlineImage.stored(String this.reference, {this.alt = '', this.source})
+  const InlineImage.stored(String this.reference, {this.alt = ''})
     : picked = null;
 
   /// One that has just been added and is uploaded when the post is saved.
   const InlineImage.picked(LocalImage this.picked, {this.alt = ''})
-    : reference = null,
-      source = null;
+    : reference = null;
 
   /// Reads one from text that is opened, typed or pasted.
   factory InlineImage.fromMarkup(ImageMarkup markup) =>
       switch (_copied[markup.reference]) {
         final picked? => InlineImage.picked(picked, alt: markup.alt),
-        null => InlineImage.stored(
-          markup.reference,
-          alt: markup.alt,
-          source: markup.source,
-        ),
+        null => InlineImage.stored(markup.reference, alt: markup.alt),
       };
 
   /// Pictures on the clipboard that are not in the repository yet, by the
@@ -36,18 +31,16 @@ class InlineImage {
   /// Its description, shown as a caption.
   final String alt;
 
-  /// The markup it was read from, so that saving does not reword it.
-  final String? source;
-
-  InlineImage withAlt(String alt) => picked == null
-      ? InlineImage.stored(reference!, alt: alt)
-      : InlineImage.picked(picked!, alt: alt);
+  InlineImage withAlt(String alt) => switch (picked) {
+    final picked? => InlineImage.picked(picked, alt: alt),
+    null => InlineImage.stored(reference!, alt: alt),
+  };
 
   /// Markup for it, given the [path] it has been uploaded to if it was picked.
   String toMarkdown([String? path]) {
     final target = reference ?? path;
     if (target == null) throw StateError('The picture has not been uploaded');
-    return source ?? '![$alt]($target)';
+    return '![$alt]($target)';
   }
 
   /// Markup that can be pasted into any post while the app is running.
